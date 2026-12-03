@@ -33,6 +33,7 @@ Open `index.html` in a browser. No build step, no server.
 [x] Stage 6: data from a mock API
 [x] Stage 7: form and validation
 [x] Stage 8: routing and detail page
+[x] Stage 9: own backend with Express
 
 
 ## Stage 1 Checklist
@@ -170,3 +171,23 @@ Three pages behind React Router: the list, a detail page at `/components/:id`, a
 | S8-R6 | data-testid attributes from tables 7.3 and 8.2; detail route /<resource>/:id | [Layout.jsx] https://github.com/teodor-05/embedded-lab-manager/blob/058b1a5f564b1503c4c9e58d1911e3f2489b89c2/frontend/src/components/Layout.jsx#L14, [ComponentCard.jsx] https://github.com/teodor-05/embedded-lab-manager/blob/058b1a5f564b1503c4c9e58d1911e3f2489b89c2/frontend/src/components/ComponentCard.jsx#L21, [ComponentDetailPage.jsx] https://github.com/teodor-05/embedded-lab-manager/blob/058b1a5f564b1503c4c9e58d1911e3f2489b89c2/frontend/src/pages/ComponentDetailPage.jsx#L45, [NotFoundPage.jsx] https://github.com/teodor-05/embedded-lab-manager/blob/058b1a5f564b1503c4c9e58d1911e3f2489b89c2/frontend/src/pages/NotFoundPage.jsx#L5 | querySelector in the console |
 | S8-R7 | README Stage 8 section + AI log | [README.md] https://github.com/teodor-05/embedded-lab-manager/blob/058b1a5f564b1503c4c9e58d1911e3f2489b89c2/README.md?plain=1#L158-L159, [ai-log/etapa-08.md] https://github.com/teodor-05/embedded-lab-manager/blob/058b1a5f564b1503c4c9e58d1911e3f2489b89c2/ai-log/etapa-08.md?plain=1#L1-L26 | read |
 | S8-R8 | commit "Stage 8" pushed | [Commit Link] https://github.com/teodor-05/embedded-lab-manager/commit/058b1a5f564b1503c4c9e58d1911e3f2489b89c2 | commit history |
+
+
+## Stage 9: own backend
+json-server is gone. The API is an Express server in backend/, with REST routes, server side validation and CORS. Data is still kept in memory and resets on restart.
+
+## How to run
+```bash
+cd backend && npm install && npm run dev
+cd frontend && npm install && npm run dev
+
+## Stage 9 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json](<permalink_s9_r1_pkg>), [server.js](<permalink_s9_r1_server>) | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [components.js](<permalink_s9_r2>) | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js](<permalink_s9_r3>) | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](<permalink_s9_r4_pkg>), [api.js](<permalink_s9_r4_api>) | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js](<permalink_s9_r5>) | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](<permalink_s9_r6_readme>), [ai-log/etapa-09.md](<permalink_s9_r6_ailog>) | read |
+| S9-R7 | commit "Stage 9" pushed | [Commit Link](<link_commit_stage_9>) | commit history |
