@@ -184,10 +184,10 @@ cd frontend && npm install && npm run dev
 ## Stage 9 Checklist
 | ID | Requirement | Where (permalink) | How to check |
 |---|---|---|---|
-| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json](<permalink_s9_r1_pkg>), [server.js](<permalink_s9_r1_server>) | run it, open /health |
-| S9-R2 | all five routes answer with the right codes | [components.js](<permalink_s9_r2>) | curl commands from README |
-| S9-R3 | invalid data returns 400 with a clear message | [validation.js](<permalink_s9_r3>) | POST with empty title |
-| S9-R4 | React app works with json-server removed | [frontend/package.json](<permalink_s9_r4_pkg>), [api.js](<permalink_s9_r4_api>) | stop everything but backend |
-| S9-R5 | no CORS errors in the browser console | [app.js](<permalink_s9_r5>) | open console |
-| S9-R6 | README Stage 9 section + AI log | [README.md](<permalink_s9_r6_readme>), [ai-log/etapa-09.md](<permalink_s9_r6_ailog>) | read |
-| S9-R7 | commit "Stage 9" pushed | [Commit Link](<link_commit_stage_9>) | commit history |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [package.json] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/backend/package.json#L9, [server.js] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/backend/src/server.js#L5-L7 | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [components.js] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/backend/src/routes/components.js#L29-L69 | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/backend/src/validation.js#L4-L46 | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/frontend/package.json#L6-L11, [api.js] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/frontend/src/api.js#L9-L12 | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/backend/src/app.js#L7 | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/README.md?plain=1#L176-L193, [ai-log/etapa-09.md] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/ai-log/etapa-09.md?plain=1#L1-L26 | read |
+| S9-R7 | commit "Stage 9" pushed | [Commit Link] https://github.com/teodor-05/embedded-lab-manager/commit/32bf7925b4509dd0c76574f5cef32de87c5ea524 | commit history |
