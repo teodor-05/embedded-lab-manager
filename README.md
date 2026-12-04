@@ -200,3 +200,17 @@ MariaDB runs in Docker. Data lives in three tables, with foreign keys, parameter
 bash
 cp .env.example .env
 docker compose up -d
+
+
+## Stage 10 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+|---|---|---|---|
+| S10-R1 | three tables with primary and foreign keys | [schema.sql] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/database/schema.sql#L24-L37 | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/docker-compose.yml#L13-L15 | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [components.js] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/backend/src/routes/components.js#L8-L13 | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [ComponentDetailPage.jsx] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/frontend/src/pages/ComponentDetailPage.jsx#L104-L111 | try each |
+| S10-R5 | no SQL built from client values | [components.js] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/backend/src/routes/components.js#L60-L63 | search for `${` in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/.gitignore#L1, [backend/.env.example] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/backend/.env.example#L5 | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/docker-compose.yml#L1-L3 | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/README.md?plain=1#L197-L202, [ai-log/etapa-10.md] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/ai-log/etapa-10.md?plain=1#L1-L26 | read |
+| S10-R9 | commit "Stage 10" pushed | [Commit link] https://github.com/teodor-05/embedded-lab-manager/commit/345d15c2d40dd455b6c031ea9f12d4fdc4089e19 | commit history |
