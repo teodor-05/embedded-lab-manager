@@ -2,5 +2,6 @@
   "resource": "components",
   "title": "name",
   "done": "allocated",
-  "sample": { "type": "Microcontroller", "project": "Vision System" }
+  "sample": { "type": "Microcontroller", "project_id": 1 },
+  "categories": "projects"
 }

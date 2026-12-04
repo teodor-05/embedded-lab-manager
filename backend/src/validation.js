@@ -24,14 +24,6 @@ export function validateComponent(body, { partial = false } = {}) {
     }
   }
 
-  if (!partial || body.project !== undefined) {
-    if (typeof body.project !== "string" || body.project.trim() === "") {
-      errors.push("project este obligatoriu");
-    } else {
-      data.project = body.project.trim();
-    }
-  }
-
   if (body.allocated !== undefined) {
     if (typeof body.allocated !== "boolean") {
       errors.push("allocated trebuie sa fie true sau false");
@@ -40,6 +32,15 @@ export function validateComponent(body, { partial = false } = {}) {
     }
   } else if (!partial) {
     data.allocated = false;
+  }
+
+  if (!partial || body.project_id !== undefined) {
+    const p = body.project_id ?? null;
+    if (p !== null && (!Number.isInteger(p) || p <= 0)) {
+      errors.push("project_id trebuie sa fie un id valid sau null");
+    } else {
+      data.project_id = p;
+    }
   }
 
   return { errors, data };

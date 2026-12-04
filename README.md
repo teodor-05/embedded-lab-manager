@@ -34,6 +34,7 @@ Open `index.html` in a browser. No build step, no server.
 [x] Stage 7: form and validation
 [x] Stage 8: routing and detail page
 [x] Stage 9: own backend with Express
+[x] Stage 10: MariaDB and full CRUD
 
 
 ## Stage 1 Checklist
@@ -177,7 +178,7 @@ Three pages behind React Router: the list, a detail page at `/components/:id`, a
 json-server is gone. The API is an Express server in backend/, with REST routes, server side validation and CORS. Data is still kept in memory and resets on restart.
 
 ## How to run
-```bash
+bash
 cd backend && npm install && npm run dev
 cd frontend && npm install && npm run dev
 
@@ -191,3 +192,11 @@ cd frontend && npm install && npm run dev
 | S9-R5 | no CORS errors in the browser console | [app.js] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/backend/src/app.js#L7 | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/README.md?plain=1#L176-L193, [ai-log/etapa-09.md] https://github.com/teodor-05/embedded-lab-manager/blob/32bf7925b4509dd0c76574f5cef32de87c5ea524/ai-log/etapa-09.md?plain=1#L1-L26 | read |
 | S9-R7 | commit "Stage 9" pushed | [Commit Link] https://github.com/teodor-05/embedded-lab-manager/commit/32bf7925b4509dd0c76574f5cef32de87c5ea524 | commit history |
+
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables, with foreign keys, parameterized queries, and a JOIN that brings the project name with every component. Editing is done on the detail page.
+
+bash
+cp .env.example .env
+docker compose up -d

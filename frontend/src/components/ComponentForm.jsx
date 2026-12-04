@@ -3,92 +3,120 @@ import { TYPES } from "../constants.js";
 import styles from "./ComponentForm.module.css";
 
 const MAX_NAME_LENGTH = 100;
+const GOL = { name: "", type: "Sensor", project_id: null, allocated: false };
 
-export default function ComponentForm({ onAdd }) {
-  const [name, setName] = useState("");
-  const [type, setType] = useState("Sensor");
-  const [project, setProject] = useState("");
-  
-  const [error, setError] = useState("");
-  const [isSending, setIsSending] = useState(false);
+export default function ComponentForm({
+  projects = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adauga",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [name, setName] = useState(initial.name);
+  const [type, setType] = useState(initial.type);
+  const [projectId, setProjectId] = useState(initial.project_id);
+  const [allocated, setAllocated] = useState(initial.allocated);
+  const [eroare, setEroare] = useState("");
+  const [trimite, setTrimite] = useState(false);
 
-  function validate() {
-    const trimmedName = name.trim();
-    const trimmedProject = project.trim();
-    
-    if (trimmedName === "") return "Component name is required.";
-    if (trimmedName.length > MAX_NAME_LENGTH) return `Name cannot exceed ${MAX_NAME_LENGTH} characters.`;
-    if (trimmedProject === "") return "Project name is required.";
-    
+  function valideaza() {
+    const n = name.trim();
+    if (n === "") return "Numele este obligatoriu.";
+    if (n.length > MAX_NAME_LENGTH) return `Numele are maximum ${MAX_NAME_LENGTH} de caractere.`;
     return "";
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const validationError = validate();
-    if (validationError) {
-      setError(validationError);
+    const mesaj = valideaza();
+    if (mesaj) {
+      setEroare(mesaj);
       return;
     }
 
-    setError("");
-    setIsSending(true);
-
+    setEroare("");
+    setTrimite(true);
     try {
-      await onAdd({ name: name.trim(), type, project: project.trim(), allocated: false });
-      setName("");
-      setType("Sensor");
-      setProject("");
+      await onSubmit({ name: name.trim(), type, project_id: projectId, allocated });
+      if (resetDupaSalvare) {
+        setName(GOL.name);
+        setType(GOL.type);
+        setProjectId(GOL.project_id);
+        setAllocated(GOL.allocated);
+      }
     } catch (err) {
-      setError(err.message);
+      setEroare(err.message);
     } finally {
-      setIsSending(false);
+      setTrimite(false);
     }
   }
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate data-testid="form">
       <label>
-        Component Name
+        Nume piesa
         <input
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Ex: Ultrasonic Sensor HC-SR04"
           maxLength={MAX_NAME_LENGTH}
-          aria-invalid={Boolean(error)}
-          data-testid="form-title"
+          aria-invalid={Boolean(eroare)}
+          data-testid="form-name"
         />
       </label>
 
       <label>
-        Type
+        Tip
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
           data-testid="form-type"
         >
           {TYPES.map((t) => (
-            <option key={t.value} value={t.value}>{t.label}</option>
+            <option key={t.value || t} value={t.value || t}>
+              {t.label || t}
+            </option>
           ))}
         </select>
       </label>
 
       <label>
-        Project Target
-        <input
-          type="text"
-          value={project}
-          onChange={(e) => setProject(e.target.value)}
-          placeholder="Ex: Digital Safe"
-          data-testid="form-project"
-        />
+        Proiect
+        <select
+          value={projectId ?? ""}
+          onChange={(e) => setProjectId(e.target.value === "" ? null : Number(e.target.value))}
+          data-testid="form-project_id"
+        >
+          <option value="">Fara proiect</option>
+          {projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nume}
+            </option>
+          ))}
+        </select>
       </label>
 
-      {error && <p className="error" data-testid="form-error">{error}</p>}
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={allocated}
+            onChange={(e) => setAllocated(e.target.checked)}
+            data-testid="form-allocated"
+          />
+          Alocata
+        </label>
+      )}
 
-      <button type="submit" disabled={isSending} data-testid="form-submit" className="btn">
-        {isSending ? "Saving..." : "Add Component"}
+      {eroare && (
+        <p className="error" data-testid="form-error">
+          {eroare}
+        </p>
+      )}
+      <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
+        {trimite ? "Se salveaza..." : submitLabel}
       </button>
     </form>
   );

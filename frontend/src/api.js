@@ -33,3 +33,7 @@ export function deleteComponent(id) {
 export function fetchComponent(id) {
   return request(`/components/${id}`);
 }
+
+export function fetchProjects() {
+  return request("/projects");
+}

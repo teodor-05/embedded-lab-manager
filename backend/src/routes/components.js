@@ -1,70 +1,98 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, validateComponent } from "../validation.js";
 
 const router = Router();
+const DEMO_USER_ID = 1;
 
-let components = [
-  { id: 1, name: "Ultrasonic Sensor HC-SR04", type: "Sensor", project: "Obstacle Rover", allocated: false },
-  { id: 2, name: "OLED SSD1306", type: "Display", project: "Smart Meter", allocated: true },
-  { id: 3, name: "ESP32 DevKit", type: "Microcontroller", project: "Telemetry Node", allocated: false },
-];
-let nextId = 4;
+const SELECT_COMPONENT = `
+  SELECT c.id, c.name, c.allocated, c.type, c.project_id,
+         p.nume AS project_name, c.created_at
+  FROM components c
+  LEFT JOIN projects p ON p.id = c.project_id
+`;
 
-function findIndexOrRespond(req, res) {
+function mapComponent(row) {
+  return { ...row, allocated: Boolean(row.allocated) };
+}
+
+async function getComponent(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_COMPONENT} WHERE c.id = ? AND c.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapComponent(rows[0]) : null;
+}
+
+async function loadComponent(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Id invalid" });
-    return -1;
+    return null;
   }
-
-  const index = components.findIndex((c) => c.id === id);
-  if (index === -1) {
+  const comp = await getComponent(id, DEMO_USER_ID);
+  if (!comp) {
     res.status(404).json({ error: "Componenta nu exista" });
-    return -1;
+    return null;
   }
-
-  return index;
+  return comp;
 }
 
-router.get("/", (req, res) => {
-  res.json(components);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_COMPONENT} WHERE c.user_id = ? ORDER BY c.allocated ASC, c.created_at DESC, c.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapComponent));
 });
 
-router.get("/:id", (req, res) => {
-  const index = findIndexOrRespond(req, res);
-  if (index === -1) return;
-  res.json(components[index]);
+router.get("/:id", async (req, res) => {
+  const comp = await loadComponent(req, res);
+  if (comp) res.json(comp);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { errors, data } = validateComponent(req.body ?? {});
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
 
-  const created = { id: nextId++, ...data };
-  components.push(created);
-  res.status(201).json(created);
+  const [result] = await pool.query(
+    `INSERT INTO components (user_id, project_id, name, allocated, type) VALUES (?, ?, ?, ?, ?)`,
+    [DEMO_USER_ID, data.project_id, data.name, data.allocated, data.type]
+  );
+
+  res.status(201).json(await getComponent(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = findIndexOrRespond(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const comp = await loadComponent(req, res);
+  if (!comp) return;
 
   const { errors, data } = validateComponent(req.body ?? {}, { partial: true });
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
 
-  components[index] = { ...components[index], ...data };
-  res.json(components[index]);
+  const coloane = Object.keys(data);
+  if (coloane.length === 0) {
+    return res.status(400).json({ error: "Nimic de actualizat" });
+  }
+
+  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE components SET ${set} WHERE id = ? AND user_id = ?`,
+    [...coloane.map((col) => data[col]), comp.id, DEMO_USER_ID]
+  );
+
+  res.json(await getComponent(comp.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = findIndexOrRespond(req, res);
-  if (index === -1) return;
+router.delete("/:id", async (req, res) => {
+  const comp = await loadComponent(req, res);
+  if (!comp) return;
 
-  components.splice(index, 1);
+  await pool.query("DELETE FROM components WHERE id = ? AND user_id = ?", [comp.id, DEMO_USER_ID]);
   res.status(204).end();
 });
 
