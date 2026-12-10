@@ -63,7 +63,7 @@ export default function ComponentForm({
           placeholder="Ex: Ultrasonic Sensor HC-SR04"
           maxLength={MAX_NAME_LENGTH}
           aria-invalid={Boolean(eroare)}
-          data-testid="form-name"
+          data-testid="form-title"
         />
       </label>
 
