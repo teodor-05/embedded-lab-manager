@@ -5,11 +5,21 @@ import { parseId, validateComponent } from "../validation.js";
 const router = Router();
 const DEMO_USER_ID = 1;
 
-const SELECT_COMPONENT = `
+const SELECT_BY_ID = `
   SELECT c.id, c.name, c.allocated, c.type, c.project_id,
          p.nume AS project_name, c.created_at
   FROM components c
   LEFT JOIN projects p ON p.id = c.project_id
+  WHERE c.id = ? AND c.user_id = ?
+`;
+
+const SELECT_ALL_BY_USER = `
+  SELECT c.id, c.name, c.allocated, c.type, c.project_id,
+         p.nume AS project_name, c.created_at
+  FROM components c
+  LEFT JOIN projects p ON p.id = c.project_id
+  WHERE c.user_id = ?
+  ORDER BY c.allocated ASC, c.created_at DESC, c.id DESC
 `;
 
 function mapComponent(row) {
@@ -17,10 +27,7 @@ function mapComponent(row) {
 }
 
 async function getComponent(id, userId) {
-  const [rows] = await pool.query(
-    `${SELECT_COMPONENT} WHERE c.id = ? AND c.user_id = ?`,
-    [id, userId]
-  );
+  const [rows] = await pool.query(SELECT_BY_ID, [id, userId]);
   return rows.length ? mapComponent(rows[0]) : null;
 }
 
@@ -39,10 +46,7 @@ async function loadComponent(req, res) {
 }
 
 router.get("/", async (req, res) => {
-  const [rows] = await pool.query(
-    `${SELECT_COMPONENT} WHERE c.user_id = ? ORDER BY c.allocated ASC, c.created_at DESC, c.id DESC`,
-    [DEMO_USER_ID]
-  );
+  const [rows] = await pool.query(SELECT_ALL_BY_USER, [DEMO_USER_ID]);
   res.json(rows.map(mapComponent));
 });
 
@@ -58,7 +62,7 @@ router.post("/", async (req, res) => {
   }
 
   const [result] = await pool.query(
-    `INSERT INTO components (user_id, project_id, name, allocated, type) VALUES (?, ?, ?, ?, ?)`,
+    "INSERT INTO components (user_id, project_id, name, allocated, type) VALUES (?, ?, ?, ?, ?)",
     [DEMO_USER_ID, data.project_id, data.name, data.allocated, data.type]
   );
 
@@ -74,15 +78,18 @@ router.patch("/:id", async (req, res) => {
     return res.status(400).json({ error: errors.join("; ") });
   }
 
-  const coloane = Object.keys(data);
-  if (coloane.length === 0) {
+  if (Object.keys(data).length === 0) {
     return res.status(400).json({ error: "Nimic de actualizat" });
   }
 
-  const set = coloane.map((col) => `${col} = ?`).join(", ");
+  const name = data.name !== undefined ? data.name : comp.name;
+  const allocated = data.allocated !== undefined ? data.allocated : comp.allocated;
+  const type = data.type !== undefined ? data.type : comp.type;
+  const project_id = data.project_id !== undefined ? data.project_id : comp.project_id;
+
   await pool.query(
-    `UPDATE components SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => data[col]), comp.id, DEMO_USER_ID]
+    "UPDATE components SET name = ?, allocated = ?, type = ?, project_id = ? WHERE id = ? AND user_id = ?",
+    [name, allocated, type, project_id, comp.id, DEMO_USER_ID]
   );
 
   res.json(await getComponent(comp.id, DEMO_USER_ID));
