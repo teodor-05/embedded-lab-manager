@@ -35,6 +35,7 @@ Open `index.html` in a browser. No build step, no server.
 [x] Stage 8: routing and detail page
 [x] Stage 9: own backend with Express
 [x] Stage 10: MariaDB and full CRUD
+[x] Stage 11: authentication with JWT
 
 
 ## Stage 1 Checklist
@@ -214,3 +215,24 @@ docker compose up -d
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/docker-compose.yml#L1-L3 | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/README.md?plain=1#L197-L202, [ai-log/etapa-10.md] https://github.com/teodor-05/embedded-lab-manager/blob/345d15c2d40dd455b6c031ea9f12d4fdc4089e19/ai-log/etapa-10.md?plain=1#L1-L26 | read |
 | S10-R9 | commit "Stage 10" pushed | [Commit link] https://github.com/teodor-05/embedded-lab-manager/commit/345d15c2d40dd455b6c031ea9f12d4fdc4089e19 | commit history |
+
+
+
+## Stage 11: authentication
+
+Register and login with hashed passwords (bcrypt) and JWT. Every component belongs to a user, and the user id always comes from the token (`req.user.id`), never from the request body. Demo accounts: `ana@embeddedlab.local` and `bogdan@embeddedlab.local`, password `parola123`.
+
+
+### Stage 11 Checklist
+
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [backend/src/routes/auth.js#L26-L54](<URL_PERMALINK_AUTH_REGISTER>) | `SELECT parola_hash FROM users` |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [backend/src/routes/auth.js#L57-L74](<URL_PERMALINK_AUTH_LOGIN>) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [backend/src/app.js#L18](<URL_PERMALINK_APP_JS>), [backend/src/middleware/auth.js](<URL_PERMALINK_MIDDLEWARE_AUTH>) | `curl` without header |
+| S11-R4 | two users see different lists | [backend/src/routes/components.js](<URL_PERMALINK_COMPONENTS_JS>) (`req.user.id`) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [backend/src/routes/components.js#L35-L47](<URL_PERMALINK_LOAD_COMPONENT>) (`loadComponent`) | `curl` with Ana's token on Bogdan's id |
+| S11-R6 | `user_id` comes only from `req.user.id` | [backend/src/routes/components.js](<URL_PERMALINK_COMPONENTS_JS>) | search for `DEMO_USER_ID`, `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it | [frontend/src/auth/AuthContext.jsx#L10-L27](<URL_PERMALINK_AUTH_CONTEXT>) | refresh, then `Iesire` |
+| S11-R8 | README Stage 11 section + AI log | [README.md](<URL_PERMALINK_README>), [ai-log/etapa-11.md](<URL_PERMALINK_AI_LOG>) | read |
+| S11-R9 | commit "Stage 11" pushed | [Stage 11: authentication with JWT](<URL_COMMIT_STAGE_11>) | commit history |

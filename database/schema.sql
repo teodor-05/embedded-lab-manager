@@ -38,11 +38,14 @@ CREATE TABLE components (
 
 INSERT INTO projects (nume) VALUES ('Obstacle Rover'), ('Smart Meter'), ('Telemetry Node');
 
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@embedded.local', 'not-set-until-s11');
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@embeddedlab.local', '$2b$10$O.yRreToN37VcjQa3lhnCOITO8b1/4hWKemC/baTxBhAelMYfsNJm'),
+  (2, 'Bogdan Demo', 'bogdan@embeddedlab.local', '$2b$10$O.yRreToN37VcjQa3lhnCOITO8b1/4hWKemC/baTxBhAelMYfsNJm');
 
+-- Piese separate pe utilizatori (user 1 vs user 2)
 INSERT INTO components (user_id, project_id, name, allocated, type) VALUES
-(1, 1, 'Ultrasonic Sensor HC-SR04', FALSE, 'Sensor'),
-(1, 2, 'OLED SSD1306', TRUE, 'Display'),
-(1, 3, 'ESP32 DevKit', FALSE, 'Microcontroller'),
-(1, NULL, 'Componenta Fara Proiect', FALSE, 'Sensor');
+  (1, 1, 'Ultrasonic Sensor HC-SR04', FALSE, 'Sensor'),
+  (1, 1, 'OLED SSD1306', TRUE, 'Display'),
+  (1, 2, 'ESP32 DevKit v1', FALSE, 'Microcontroller'),
+  (2, 2, 'Servo Motor SG90', FALSE, 'Actuator'),
+  (2, NULL, 'DHT22 Temperature Sensor', FALSE, 'Sensor');

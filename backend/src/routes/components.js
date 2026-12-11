@@ -3,8 +3,9 @@ import { pool } from "../db.js";
 import { parseId, validateComponent } from "../validation.js";
 
 const router = Router();
-const DEMO_USER_ID = 1;
 
+// Regula de proprietate: fiecare interogare filtreaza dupa req.user.id,
+// adica dupa id-ul din token, niciodata dupa un user_id trimis de client.
 const SELECT_BY_ID = `
   SELECT c.id, c.name, c.allocated, c.type, c.project_id,
          p.nume AS project_name, c.created_at
@@ -37,7 +38,7 @@ async function loadComponent(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const comp = await getComponent(id, DEMO_USER_ID);
+  const comp = await getComponent(id, req.user.id);
   if (!comp) {
     res.status(404).json({ error: "Componenta nu exista" });
     return null;
@@ -46,7 +47,7 @@ async function loadComponent(req, res) {
 }
 
 router.get("/", async (req, res) => {
-  const [rows] = await pool.query(SELECT_ALL_BY_USER, [DEMO_USER_ID]);
+  const [rows] = await pool.query(SELECT_ALL_BY_USER, [req.user.id]);
   res.json(rows.map(mapComponent));
 });
 
@@ -63,10 +64,10 @@ router.post("/", async (req, res) => {
 
   const [result] = await pool.query(
     "INSERT INTO components (user_id, project_id, name, allocated, type) VALUES (?, ?, ?, ?, ?)",
-    [DEMO_USER_ID, data.project_id, data.name, data.allocated, data.type]
+    [req.user.id, data.project_id, data.name, data.allocated, data.type]
   );
 
-  res.status(201).json(await getComponent(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getComponent(result.insertId, req.user.id));
 });
 
 router.patch("/:id", async (req, res) => {
@@ -89,17 +90,20 @@ router.patch("/:id", async (req, res) => {
 
   await pool.query(
     "UPDATE components SET name = ?, allocated = ?, type = ?, project_id = ? WHERE id = ? AND user_id = ?",
-    [name, allocated, type, project_id, comp.id, DEMO_USER_ID]
+    [name, allocated, type, project_id, comp.id, req.user.id]
   );
 
-  res.json(await getComponent(comp.id, DEMO_USER_ID));
+  res.json(await getComponent(comp.id, req.user.id));
 });
 
 router.delete("/:id", async (req, res) => {
   const comp = await loadComponent(req, res);
   if (!comp) return;
 
-  await pool.query("DELETE FROM components WHERE id = ? AND user_id = ?", [comp.id, DEMO_USER_ID]);
+  await pool.query(
+    "DELETE FROM components WHERE id = ? AND user_id = ?",
+    [comp.id, req.user.id]
+  );
   res.status(204).end();
 });
 

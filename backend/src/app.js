@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import componentsRouter from "./routes/components.js";
 import projectsRouter from "./routes/projects.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -12,7 +14,8 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/components", componentsRouter);
+app.use("/auth", authRouter);
+app.use("/components", requireAuth, componentsRouter);
 app.use("/projects", projectsRouter);
 
 app.use((req, res) => {
